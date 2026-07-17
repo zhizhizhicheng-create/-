@@ -1,0 +1,1384 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PocketPilot UI Prototype</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-soft: #f9f9fb;
+      --surface-raised: rgba(255, 255, 255, 0.86);
+      --text: #111113;
+      --text-muted: #6e6e73;
+      --text-subtle: #9a9aa0;
+      --line: #e7e7ec;
+      --line-strong: #d8d8de;
+      --brand: #007aff;
+      --brand-soft: #e8f2ff;
+      --green: #30d158;
+      --green-soft: #e8f8ee;
+      --orange: #ff9f0a;
+      --orange-soft: #fff4df;
+      --red: #ff453a;
+      --red-soft: #fff0ef;
+      --shadow-soft: 0 18px 42px rgba(17, 17, 19, 0.08);
+      --shadow-card: 0 10px 28px rgba(17, 17, 19, 0.06);
+      --radius-xs: 8px;
+      --radius-sm: 12px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(0, 122, 255, 0.08), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 280px minmax(390px, 430px) 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.74);
+      border-radius: 24px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(24px);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 24px;
+      padding: 22px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .app-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #0a84ff, #0069d9);
+      box-shadow: 0 10px 22px rgba(0, 122, 255, 0.24);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 760;
+      margin: 0;
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 18px;
+    }
+
+    .nav-section-title {
+      color: var(--text-subtle);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin: 20px 0 8px;
+      text-transform: uppercase;
+    }
+
+    .nav-button {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+    }
+
+    .nav-button:hover {
+      background: rgba(0, 122, 255, 0.08);
+      color: var(--text);
+    }
+
+    .nav-button.active {
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 720;
+    }
+
+    .nav-button span:first-child {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: currentColor;
+      opacity: 0.72;
+    }
+
+    .spec-list {
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 18px;
+    }
+
+    .phone-wrap {
+      display: grid;
+      justify-items: center;
+      gap: 18px;
+    }
+
+    .phone {
+      width: 390px;
+      height: 844px;
+      border-radius: 48px;
+      background: #101014;
+      padding: 12px;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.25);
+      position: relative;
+    }
+
+    .phone-screen {
+      height: 100%;
+      overflow: hidden;
+      border-radius: 38px;
+      background: var(--bg);
+      position: relative;
+    }
+
+    .status-bar {
+      height: 48px;
+      padding: 14px 22px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 700;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text);
+    }
+
+    .signal {
+      width: 18px;
+      height: 10px;
+      display: inline-grid;
+      grid-template-columns: repeat(4, 3px);
+      align-items: end;
+      gap: 2px;
+    }
+
+    .signal i {
+      display: block;
+      width: 3px;
+      border-radius: 3px;
+      background: currentColor;
+    }
+
+    .signal i:nth-child(1) { height: 4px; }
+    .signal i:nth-child(2) { height: 6px; }
+    .signal i:nth-child(3) { height: 8px; }
+    .signal i:nth-child(4) { height: 10px; }
+
+    .battery {
+      width: 22px;
+      height: 11px;
+      border: 1.8px solid currentColor;
+      border-radius: 3px;
+      position: relative;
+    }
+
+    .battery::after {
+      content: "";
+      position: absolute;
+      right: -4px;
+      top: 3px;
+      width: 2px;
+      height: 4px;
+      border-radius: 2px;
+      background: currentColor;
+    }
+
+    .screen {
+      height: calc(100% - 48px);
+      display: none;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    .screen.active {
+      display: grid;
+    }
+
+    .top-bar {
+      padding: 8px 22px 14px;
+    }
+
+    .eyebrow {
+      margin: 0 0 4px;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 560;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .screen-title {
+      margin: 0;
+      font-size: 32px;
+      line-height: 38px;
+      font-weight: 780;
+      letter-spacing: -0.01em;
+    }
+
+    .circle-button {
+      width: 38px;
+      height: 38px;
+      border: 0;
+      border-radius: 99px;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-card);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 160ms ease, background 160ms ease;
+    }
+
+    .circle-button:active,
+    .primary-button:active,
+    .chip:active {
+      transform: scale(0.97);
+    }
+
+    .content {
+      overflow: auto;
+      padding: 0 18px 16px;
+      scrollbar-width: none;
+    }
+
+    .content::-webkit-scrollbar {
+      display: none;
+    }
+
+    .card {
+      background: var(--surface-raised);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      border-radius: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .hero-card {
+      padding: 22px;
+      margin-bottom: 14px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.78)),
+        var(--surface);
+    }
+
+    .hero-label {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 19px;
+      font-weight: 620;
+    }
+
+    .hero-amount {
+      margin: 4px 0 14px;
+      font-size: 42px;
+      line-height: 48px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .metric {
+      border-radius: 16px;
+      background: var(--surface-soft);
+      padding: 12px;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 620;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 18px;
+      line-height: 23px;
+      font-weight: 760;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 22px 4px 10px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 760;
+    }
+
+    .section-title a,
+    .text-link {
+      color: var(--brand);
+      font-size: 13px;
+      line-height: 18px;
+      text-decoration: none;
+      font-weight: 650;
+    }
+
+    .budget-list,
+    .transaction-list,
+    .settings-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .budget-item {
+      padding: 15px;
+    }
+
+    .item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .item-title {
+      margin: 0;
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 720;
+    }
+
+    .item-meta {
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 560;
+    }
+
+    .progress {
+      height: 7px;
+      border-radius: 99px;
+      background: #ececf1;
+      overflow: hidden;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--brand);
+    }
+
+    .progress.green span { background: var(--green); }
+    .progress.orange span { background: var(--orange); }
+    .progress.red span { background: var(--red); }
+
+    .transaction-row,
+    .settings-row,
+    .pending-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .icon-pill {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: var(--brand);
+      background: var(--brand-soft);
+      font-size: 16px;
+      font-weight: 760;
+      flex: 0 0 auto;
+    }
+
+    .icon-pill.green { color: #128c35; background: var(--green-soft); }
+    .icon-pill.orange { color: #a86300; background: var(--orange-soft); }
+    .icon-pill.red { color: #b42318; background: var(--red-soft); }
+
+    .row-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .row-main strong {
+      display: block;
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 720;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-main span {
+      display: block;
+      margin-top: 2px;
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 16px;
+    }
+
+    .row-amount {
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 760;
+    }
+
+    .bottom-nav {
+      height: 82px;
+      margin: 0 12px 12px;
+      padding: 9px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.76);
+      border-radius: 26px;
+      box-shadow: 0 10px 32px rgba(17, 17, 19, 0.1);
+      backdrop-filter: blur(22px);
+    }
+
+    .tab {
+      border: 0;
+      background: transparent;
+      border-radius: 18px;
+      color: var(--text-subtle);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      gap: 2px;
+      padding: 7px 0;
+      transition: background 180ms ease, color 180ms ease;
+    }
+
+    .tab.active {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .tab-icon {
+      font-size: 18px;
+      line-height: 18px;
+      font-weight: 760;
+    }
+
+    .tab-label {
+      font-size: 10px;
+      line-height: 13px;
+      font-weight: 700;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 16px;
+      background: #ececf1;
+      margin-bottom: 14px;
+    }
+
+    .segment {
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 10px;
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 700;
+    }
+
+    .segment.active {
+      color: var(--text);
+      background: var(--surface);
+      box-shadow: 0 2px 10px rgba(17, 17, 19, 0.08);
+    }
+
+    .form-card {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .amount-input {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .amount-input label,
+    .field label {
+      display: block;
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .amount-input .fake-input {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 42px;
+      line-height: 48px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .amount-input .fake-input span {
+      font-size: 21px;
+      line-height: 26px;
+      font-weight: 760;
+    }
+
+    .field {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .field-value {
+      min-height: 22px;
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 640;
+    }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: #efeff4;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 180ms ease, color 180ms ease, transform 160ms ease;
+    }
+
+    .chip.active {
+      background: var(--brand);
+      color: white;
+    }
+
+    .primary-button {
+      border: 0;
+      border-radius: 18px;
+      background: var(--brand);
+      color: white;
+      padding: 15px 18px;
+      font-size: 16px;
+      line-height: 21px;
+      font-weight: 760;
+      box-shadow: 0 12px 26px rgba(0, 122, 255, 0.26);
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .secondary-button {
+      border: 0;
+      border-radius: 16px;
+      background: #efeff4;
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 19px;
+      font-weight: 720;
+      cursor: pointer;
+    }
+
+    .budget-ring {
+      width: 152px;
+      height: 152px;
+      margin: 8px auto 18px;
+      border-radius: 999px;
+      background:
+        conic-gradient(var(--brand) 0 68%, #ececf1 68% 100%);
+      display: grid;
+      place-items: center;
+    }
+
+    .budget-ring-inner {
+      width: 116px;
+      height: 116px;
+      border-radius: inherit;
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      box-shadow: inset 0 0 0 1px rgba(17, 17, 19, 0.04);
+    }
+
+    .budget-ring-inner strong {
+      display: block;
+      font-size: 28px;
+      line-height: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .budget-ring-inner span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 16px;
+      margin-top: 2px;
+      font-weight: 650;
+    }
+
+    .pending-banner {
+      padding: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--orange-soft);
+      border-color: rgba(255, 159, 10, 0.25);
+      box-shadow: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: var(--red);
+      color: white;
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 760;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .search-field {
+      min-height: 42px;
+      border-radius: 14px;
+      background: #e9e9ee;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      padding: 0 13px;
+      font-size: 14px;
+      line-height: 19px;
+      font-weight: 600;
+    }
+
+    .right-panel {
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .right-panel h2 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 30px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .right-panel p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 21px;
+    }
+
+    .token-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .token {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .token span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 700;
+    }
+
+    .token strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 760;
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .swatch {
+      height: 58px;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .component-demo {
+      display: grid;
+      gap: 10px;
+    }
+
+    .note {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 20px;
+    }
+
+    @media (max-width: 1160px) {
+      .shell {
+        grid-template-columns: 250px minmax(390px, 430px);
+      }
+
+      .right-panel {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 760px) {
+      body {
+        background: var(--bg);
+      }
+
+      .shell {
+        padding: 12px;
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .phone {
+        width: min(390px, calc(100vw - 24px));
+        height: min(844px, calc((100vw - 24px) * 2.16));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <aside class="panel sidebar">
+      <div class="brand-lockup">
+        <div class="app-mark">P</div>
+        <div>
+          <h1 class="brand-title">PocketPilot</h1>
+          <p class="brand-subtitle">钱包管理小助手 UI 原型</p>
+        </div>
+      </div>
+
+      <div class="nav-section-title">Screens</div>
+      <button class="nav-button active" data-screen="home"><span><i class="nav-dot"></i>首页</span><span>01</span></button>
+      <button class="nav-button" data-screen="add"><span><i class="nav-dot"></i>记一笔</span><span>02</span></button>
+      <button class="nav-button" data-screen="transactions"><span><i class="nav-dot"></i>账单</span><span>03</span></button>
+      <button class="nav-button" data-screen="budget"><span><i class="nav-dot"></i>预算</span><span>04</span></button>
+      <button class="nav-button" data-screen="pending"><span><i class="nav-dot"></i>待确认</span><span>05</span></button>
+      <button class="nav-button" data-screen="settings"><span><i class="nav-dot"></i>设置</span><span>06</span></button>
+
+      <div class="nav-section-title">Design Principles</div>
+      <ul class="spec-list">
+        <li>中性浅色背景，少量系统蓝作为品牌色。</li>
+        <li>卡片承担分组，页面本身保持充足留白。</li>
+        <li>字号接近 iOS：大标题 32，正文 15-17，说明 12-13。</li>
+        <li>动效轻量，按钮和导航使用 160-180ms 反馈。</li>
+      </ul>
+    </aside>
+
+    <section class="phone-wrap">
+      <div class="phone" aria-label="PocketPilot phone prototype">
+        <div class="phone-screen">
+          <div class="status-bar">
+            <span>9:41</span>
+            <span class="status-icons">
+              <span class="signal"><i></i><i></i><i></i><i></i></span>
+              <span>5G</span>
+              <span class="battery"></span>
+            </span>
+          </div>
+
+          <section class="screen active" id="screen-home">
+            <header class="top-bar">
+              <p class="eyebrow">6 月预算</p>
+              <div class="title-row">
+                <h2 class="screen-title">今天还能花</h2>
+                <button class="circle-button" type="button">＋</button>
+              </div>
+            </header>
+            <div class="content">
+              <article class="card hero-card">
+                <p class="hero-label">建议可用额度</p>
+                <div class="hero-amount">¥86</div>
+                <div class="hero-grid">
+                  <div class="metric">
+                    <span>本月已花</span>
+                    <strong>¥3,248</strong>
+                  </div>
+                  <div class="metric">
+                    <span>剩余预算</span>
+                    <strong>¥1,752</strong>
+                  </div>
+                </div>
+              </article>
+
+              <article class="card pending-banner">
+                <span class="badge">3</span>
+                <div class="row-main">
+                  <strong>有 3 笔交易需要确认</strong>
+                  <span>自动识别到通知，但分类还需要你看一眼。</span>
+                </div>
+              </article>
+
+              <div class="section-title">
+                <h2>重点预算</h2>
+                <a href="#">全部</a>
+              </div>
+              <div class="budget-list">
+                <article class="card budget-item">
+                  <div class="item-head">
+                    <div>
+                      <p class="item-title">饮食</p>
+                      <span class="item-meta">已花 ¥1,180 / ¥1,500</span>
+                    </div>
+                    <span class="item-meta">79%</span>
+                  </div>
+                  <div class="progress green"><span style="width:79%"></span></div>
+                </article>
+                <article class="card budget-item">
+                  <div class="item-head">
+                    <div>
+                      <p class="item-title">零食</p>
+                      <span class="item-meta">已花 ¥286 / ¥300</span>
+                    </div>
+                    <span class="item-meta">95%</span>
+                  </div>
+                  <div class="progress orange"><span style="width:95%"></span></div>
+                </article>
+                <article class="card budget-item">
+                  <div class="item-head">
+                    <div>
+                      <p class="item-title">娱乐</p>
+                      <span class="item-meta">已花 ¥540 / ¥500</span>
+                    </div>
+                    <span class="item-meta">108%</span>
+                  </div>
+                  <div class="progress red"><span style="width:100%"></span></div>
+                </article>
+              </div>
+
+              <div class="section-title">
+                <h2>最近交易</h2>
+                <a href="#">账单</a>
+              </div>
+              <div class="transaction-list">
+                <article class="card transaction-row">
+                  <div class="icon-pill green">食</div>
+                  <div class="row-main"><strong>沙县小吃</strong><span>饮食 · 今天 12:18</span></div>
+                  <div class="row-amount">-¥18.00</div>
+                </article>
+                <article class="card transaction-row">
+                  <div class="icon-pill orange">零</div>
+                  <div class="row-main"><strong>罗森便利店</strong><span>零食 · 昨天 21:42</span></div>
+                  <div class="row-amount">-¥13.90</div>
+                </article>
+              </div>
+            </div>
+            <nav class="bottom-nav"></nav>
+          </section>
+
+          <section class="screen" id="screen-add">
+            <header class="top-bar">
+              <p class="eyebrow">快速记录</p>
+              <div class="title-row">
+                <h2 class="screen-title">记一笔</h2>
+                <button class="circle-button" type="button">×</button>
+              </div>
+            </header>
+            <div class="content">
+              <div class="segmented">
+                <button class="segment active">支出</button>
+                <button class="segment">收入</button>
+                <button class="segment">转账</button>
+              </div>
+
+              <article class="card form-card">
+                <div class="amount-input">
+                  <label>金额</label>
+                  <div class="fake-input"><span>¥</span>28.50</div>
+                </div>
+
+                <div>
+                  <div class="section-title" style="margin: 0 0 10px;">
+                    <h2>分类</h2>
+                  </div>
+                  <div class="chip-grid">
+                    <button class="chip active">饮食</button>
+                    <button class="chip">零食</button>
+                    <button class="chip">日常支出</button>
+                    <button class="chip">交通</button>
+                    <button class="chip">购物</button>
+                    <button class="chip">其他</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>商户</label>
+                  <div class="field-value">瑞幸咖啡</div>
+                </div>
+                <div class="field">
+                  <label>账户</label>
+                  <div class="field-value">支付宝余额</div>
+                </div>
+                <div class="field">
+                  <label>备注</label>
+                  <div class="field-value" style="color: var(--text-subtle);">可选</div>
+                </div>
+                <button class="primary-button">保存支出</button>
+              </article>
+            </div>
+            <nav class="bottom-nav"></nav>
+          </section>
+
+          <section class="screen" id="screen-transactions">
+            <header class="top-bar">
+              <p class="eyebrow">2026 年 6 月</p>
+              <div class="title-row">
+                <h2 class="screen-title">账单</h2>
+                <button class="circle-button" type="button">筛</button>
+              </div>
+            </header>
+            <div class="content">
+              <div class="toolbar">
+                <div class="search-field">搜索商户、备注或金额</div>
+                <button class="circle-button">＋</button>
+              </div>
+
+              <article class="card hero-card" style="padding: 18px;">
+                <p class="hero-label">本月支出</p>
+                <div class="hero-amount" style="font-size: 36px; line-height: 42px;">¥3,248.60</div>
+                <div class="hero-grid">
+                  <div class="metric"><span>共 86 笔</span><strong>日均 ¥108</strong></div>
+                  <div class="metric"><span>最大支出</span><strong>¥368</strong></div>
+                </div>
+              </article>
+
+              <div class="section-title"><h2>今天</h2><span class="item-meta">¥126.50</span></div>
+              <div class="transaction-list">
+                <article class="card transaction-row">
+                  <div class="icon-pill green">食</div>
+                  <div class="row-main"><strong>沙县小吃</strong><span>饮食 · 微信 · 12:18</span></div>
+                  <div class="row-amount">-¥18.00</div>
+                </article>
+                <article class="card transaction-row">
+                  <div class="icon-pill">行</div>
+                  <div class="row-main"><strong>地铁</strong><span>交通 · 支付宝 · 08:31</span></div>
+                  <div class="row-amount">-¥4.00</div>
+                </article>
+              </div>
+
+              <div class="section-title"><h2>昨天</h2><span class="item-meta">¥86.90</span></div>
+              <div class="transaction-list">
+                <article class="card transaction-row">
+                  <div class="icon-pill orange">零</div>
+                  <div class="row-main"><strong>罗森便利店</strong><span>零食 · 支付宝 · 21:42</span></div>
+                  <div class="row-amount">-¥13.90</div>
+                </article>
+                <article class="card transaction-row">
+                  <div class="icon-pill red">娱</div>
+                  <div class="row-main"><strong>腾讯视频会员</strong><span>娱乐 · 自动识别 · 09:10</span></div>
+                  <div class="row-amount">-¥25.00</div>
+                </article>
+              </div>
+            </div>
+            <nav class="bottom-nav"></nav>
+          </section>
+
+          <section class="screen" id="screen-budget">
+            <header class="top-bar">
+              <p class="eyebrow">预算管理</p>
+              <div class="title-row">
+                <h2 class="screen-title">6 月预算</h2>
+                <button class="circle-button" type="button">编</button>
+              </div>
+            </header>
+            <div class="content">
+              <article class="card hero-card">
+                <div class="budget-ring">
+                  <div class="budget-ring-inner">
+                    <div>
+                      <strong>68%</strong>
+                      <span>总预算使用</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="hero-grid">
+                  <div class="metric"><span>月预算</span><strong>¥5,000</strong></div>
+                  <div class="metric"><span>还剩</span><strong>¥1,752</strong></div>
+                </div>
+              </article>
+
+              <div class="section-title">
+                <h2>分类预算</h2>
+                <a href="#">新增</a>
+              </div>
+              <div class="budget-list">
+                <article class="card budget-item">
+                  <div class="item-head">
+                    <div><p class="item-title">饮食</p><span class="item-meta">每天还能花 ¥22</span></div>
+                    <span class="item-meta">¥320 剩余</span>
+                  </div>
+                  <div class="progress green"><span style="width:79%"></span></div>
+                </article>
+                <article class="card budget-item">
+                  <div class="item-head">
+                    <div><p class="item-title">零食</p><span class="item-meta">接近预算，需要控制</span></div>
+                    <span class="item-meta">¥14 剩余</span>
+                  </div>
+                  <div class="progress orange"><span style="width:95%"></span></div>
+                </article>
+                <article class="card budget-item">
+                  <div class="item-head">
+                    <div><p class="item-title">娱乐</p><span class="item-meta">已超预算 ¥40</span></div>
+                    <span class="item-meta">108%</span>
+                  </div>
+                  <div class="progress red"><span style="width:100%"></span></div>
+                </article>
+                <article class="card budget-item">
+                  <div class="item-head">
+                    <div><p class="item-title">交通</p><span class="item-meta">本月使用稳定</span></div>
+                    <span class="item-meta">¥256 剩余</span>
+                  </div>
+                  <div class="progress"><span style="width:36%"></span></div>
+                </article>
+              </div>
+            </div>
+            <nav class="bottom-nav"></nav>
+          </section>
+
+          <section class="screen" id="screen-pending">
+            <header class="top-bar">
+              <p class="eyebrow">自动识别</p>
+              <div class="title-row">
+                <h2 class="screen-title">待确认</h2>
+                <span class="badge">3</span>
+              </div>
+            </header>
+            <div class="content">
+              <article class="card pending-banner" style="margin-bottom: 14px;">
+                <div class="icon-pill orange">!</div>
+                <div class="row-main">
+                  <strong>不确定的交易不会静默入账</strong>
+                  <span>确认金额和分类后，再保存到账单。</span>
+                </div>
+              </article>
+
+              <div class="transaction-list">
+                <article class="card pending-row">
+                  <div class="icon-pill">微</div>
+                  <div class="row-main">
+                    <strong>未知商户</strong>
+                    <span>微信 · ¥28.50 · 刚刚</span>
+                  </div>
+                  <button class="secondary-button">确认</button>
+                </article>
+                <article class="card form-card">
+                  <div class="item-head">
+                    <div>
+                      <p class="item-title">瑞幸咖啡</p>
+                      <span class="item-meta">支付宝通知识别 · ¥18.00</span>
+                    </div>
+                    <span class="item-meta" style="color: var(--brand);">建议饮食</span>
+                  </div>
+                  <div class="chip-grid">
+                    <button class="chip active">饮食</button>
+                    <button class="chip">零食</button>
+                    <button class="chip">其他</button>
+                  </div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <button class="secondary-button">忽略</button>
+                    <button class="primary-button" style="padding:12px 14px;">保存</button>
+                  </div>
+                </article>
+                <article class="card pending-row">
+                  <div class="icon-pill orange">支</div>
+                  <div class="row-main">
+                    <strong>便利店</strong>
+                    <span>支付宝 · ¥9.90 · 昨天</span>
+                  </div>
+                  <button class="secondary-button">确认</button>
+                </article>
+              </div>
+            </div>
+            <nav class="bottom-nav"></nav>
+          </section>
+
+          <section class="screen" id="screen-settings">
+            <header class="top-bar">
+              <p class="eyebrow">本地优先</p>
+              <div class="title-row">
+                <h2 class="screen-title">设置</h2>
+                <button class="circle-button" type="button">?</button>
+              </div>
+            </header>
+            <div class="content">
+              <div class="section-title"><h2>自动识别</h2></div>
+              <div class="settings-list">
+                <article class="card settings-row">
+                  <div class="icon-pill">通</div>
+                  <div class="row-main"><strong>通知访问权限</strong><span>已开启，可识别微信和支付宝通知</span></div>
+                  <span class="item-meta" style="color: var(--green);">已开启</span>
+                </article>
+                <article class="card settings-row">
+                  <div class="icon-pill">规</div>
+                  <div class="row-main"><strong>商户分类规则</strong><span>管理关键词和默认分类</span></div>
+                  <span class="item-meta">24 条</span>
+                </article>
+              </div>
+
+              <div class="section-title"><h2>账户</h2><a href="#">新增</a></div>
+              <div class="settings-list">
+                <article class="card settings-row">
+                  <div class="icon-pill green">微</div>
+                  <div class="row-main"><strong>微信零钱</strong><span>计入日常支付账户</span></div>
+                  <span class="item-meta">启用</span>
+                </article>
+                <article class="card settings-row">
+                  <div class="icon-pill">支</div>
+                  <div class="row-main"><strong>支付宝余额</strong><span>默认支付账户</span></div>
+                  <span class="item-meta">启用</span>
+                </article>
+                <article class="card settings-row">
+                  <div class="icon-pill orange">卡</div>
+                  <div class="row-main"><strong>招商银行卡</strong><span>用于银行卡支出</span></div>
+                  <span class="item-meta">启用</span>
+                </article>
+              </div>
+
+              <div class="section-title"><h2>数据</h2></div>
+              <div class="settings-list">
+                <article class="card settings-row">
+                  <div class="icon-pill">备</div>
+                  <div class="row-main"><strong>本地备份</strong><span>导出 SQLite 备份文件</span></div>
+                </article>
+                <article class="card settings-row">
+                  <div class="icon-pill">出</div>
+                  <div class="row-main"><strong>导出 CSV</strong><span>用于表格分析和长期留存</span></div>
+                </article>
+              </div>
+            </div>
+            <nav class="bottom-nav"></nav>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel right-panel">
+      <section>
+        <h2>视觉系统</h2>
+        <p>这套原型采用浅色中性底、系统蓝点缀和卡片式信息层级。目标是让记账工具显得清楚、可靠、轻盈，而不是商业金融产品那种压迫感。</p>
+      </section>
+
+      <section>
+        <div class="nav-section-title">Color Tokens</div>
+        <div class="swatches">
+          <div class="swatch" style="background:#f5f5f7"></div>
+          <div class="swatch" style="background:#ffffff"></div>
+          <div class="swatch" style="background:#111113"></div>
+          <div class="swatch" style="background:#007aff"></div>
+          <div class="swatch" style="background:#30d158"></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="nav-section-title">Typography</div>
+        <div class="token-grid">
+          <div class="token"><span>Large Title</span><strong>32 / 38 / 780</strong></div>
+          <div class="token"><span>Hero Amount</span><strong>42 / 48 / 800</strong></div>
+          <div class="token"><span>Body Strong</span><strong>15 / 20 / 720</strong></div>
+          <div class="token"><span>Footnote</span><strong>12 / 16 / 620</strong></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="nav-section-title">Components</div>
+        <div class="component-demo">
+          <button class="primary-button">主要操作按钮</button>
+          <button class="secondary-button">次级按钮</button>
+          <div class="chip-grid">
+            <button class="chip active">饮食</button>
+            <button class="chip">零食</button>
+            <button class="chip">交通</button>
+          </div>
+          <article class="card transaction-row">
+            <div class="icon-pill green">食</div>
+            <div class="row-main"><strong>列表项组件</strong><span>商户、分类、时间和金额</span></div>
+            <div class="row-amount">-¥18.00</div>
+          </article>
+        </div>
+      </section>
+
+      <div class="note">
+        后续落地到 Jetpack Compose 时，可以先抽出 Theme、Spacing、AppCard、PrimaryButton、CategoryChip、TransactionRow、BottomNavigation 这些基础组件，再逐个替换现有页面。
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const screens = [
+      { id: "home", label: "首页", icon: "首" },
+      { id: "add", label: "记一笔", icon: "记" },
+      { id: "transactions", label: "账单", icon: "账" },
+      { id: "budget", label: "预算", icon: "预" },
+      { id: "settings", label: "设置", icon: "设" }
+    ];
+
+    function activateScreen(id) {
+      document.querySelectorAll(".screen").forEach((screen) => {
+        screen.classList.toggle("active", screen.id === `screen-${id}`);
+      });
+      document.querySelectorAll(".nav-button").forEach((button) => {
+        button.classList.toggle("active", button.dataset.screen === id);
+      });
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.classList.toggle("active", tab.dataset.screen === id);
+      });
+    }
+
+    document.querySelectorAll(".nav-button").forEach((button) => {
+      button.addEventListener("click", () => activateScreen(button.dataset.screen));
+    });
+
+    document.querySelectorAll(".bottom-nav").forEach((nav) => {
+      screens.forEach((screen) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `tab ${screen.id === "home" ? "active" : ""}`;
+        button.dataset.screen = screen.id;
+        button.innerHTML = `<span class="tab-icon">${screen.icon}</span><span class="tab-label">${screen.label}</span>`;
+        button.addEventListener("click", () => activateScreen(screen.id));
+        nav.appendChild(button);
+      });
+    });
+  </script>
+</body>
+</html>

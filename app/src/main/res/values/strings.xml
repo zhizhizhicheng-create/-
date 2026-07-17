@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">WalletAssistant</string>
+    <string name="notification_listener_label">钱包管理小助手通知识别</string>
+</resources>
