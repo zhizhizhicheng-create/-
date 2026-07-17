@@ -64,8 +64,15 @@ fun TransactionRow(
             modifier = Modifier
                 .size(42.dp)
                 .clip(CircleShape)
-                .background(categoryColor)
-        )
+                .background(categoryColor),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = categoryName.take(1),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = Color.White
+            )
+        }
 
         // 中间内容
         Column(
@@ -79,14 +86,10 @@ fun TransactionRow(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = "$categoryName · ${transaction.source}",
+                text = "$categoryName · ${transaction.source} · ${formatTransactionTime(transaction.occurredAtMillis)}",
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = formatTransactionTime(transaction.occurredAtMillis),
-                style = MaterialTheme.typography.bodySmall
             )
         }
 

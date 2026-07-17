@@ -9,7 +9,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -38,7 +37,7 @@ fun PrimaryButton(
         modifier = modifier
             .then(if (fullWidth) Modifier.fillMaxWidth() else Modifier)
             .height(50.dp),
-        shape = RoundedCornerShape(AppRadius.SM),
+        shape = RoundedCornerShape(18.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = Color.White,
@@ -67,7 +66,7 @@ fun SecondaryButton(
     fullWidth: Boolean = true,
     isDanger: Boolean = false
 ) {
-    OutlinedButton(
+    Button(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier
@@ -75,11 +74,15 @@ fun SecondaryButton(
             .height(46.dp),
         shape = RoundedCornerShape(AppRadius.MD),
         colors = if (isDanger) {
-            ButtonDefaults.outlinedButtonColors(
+            ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.errorContainer,
                 contentColor = MaterialTheme.colorScheme.error
             )
         } else {
-            ButtonDefaults.outlinedButtonColors()
+            ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            )
         }
     ) {
         Text(

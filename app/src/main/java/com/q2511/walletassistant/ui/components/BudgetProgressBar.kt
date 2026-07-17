@@ -69,20 +69,22 @@ fun BudgetProgressBar(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = categoryName,
-                style = MaterialTheme.typography.titleMedium
-            )
-            Text(
-                text = percentText,
-                style = MaterialTheme.typography.bodyMedium,
-                color = indicatorColor
-            )
+        if (categoryName.isNotBlank()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = categoryName,
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    text = percentText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = indicatorColor
+                )
+            }
         }
 
         LinearProgressIndicator(

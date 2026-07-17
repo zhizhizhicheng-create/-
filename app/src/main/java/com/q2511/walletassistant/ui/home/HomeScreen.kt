@@ -169,7 +169,7 @@ fun HomeScreen(
             )
             Text(
                 text = formatAmountYuan(if (hasAnyBudget) dailyAvailableCents else totalSpentCents),
-                style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold),
+                style = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.ExtraBold),
                 maxLines = 1,
                 modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
             )
