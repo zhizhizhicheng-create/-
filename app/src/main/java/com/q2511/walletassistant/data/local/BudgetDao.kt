@@ -28,4 +28,7 @@ interface BudgetDao {
 
     @Query("SELECT * FROM budgets WHERE month = :month ORDER BY categoryId ASC")
     fun observeByMonth(month: String): Flow<List<BudgetEntity>>
+
+    @Query("SELECT COUNT(*) FROM budgets WHERE categoryId = :categoryId")
+    suspend fun countByCategoryId(categoryId: Long): Int
 }

@@ -46,4 +46,46 @@ class CategoryDaoTest {
         assertTrue(categoryNames.contains("日常支出"))
         assertTrue(categoryNames.contains("其他"))
     }
+
+    @Test
+    fun customCategory_isStoredAndIncludedInActiveCategories() = runBlocking {
+        categoryDao.upsertAll(DefaultCategories.items)
+        val customId = categoryDao.nextId()
+
+        categoryDao.insert(
+            CategoryEntity(
+                id = customId,
+                name = "宠物",
+                iconText = "宠",
+                colorHex = "#007AFF",
+                sortOrder = 110,
+                isDefault = false
+            )
+        )
+
+        val categories = categoryDao.getActiveCategories()
+
+        assertEquals(11L, customId)
+        assertTrue(categories.any { it.id == customId && it.name == "宠物" && !it.isDefault })
+    }
+
+    @Test
+    fun unusedCustomCategory_canBeDeleted() = runBlocking {
+        categoryDao.upsertAll(DefaultCategories.items)
+        val customId = categoryDao.nextId()
+        categoryDao.insert(
+            CategoryEntity(
+                id = customId,
+                name = "宠物",
+                iconText = "宠",
+                colorHex = "#007AFF",
+                sortOrder = 110,
+                isDefault = false
+            )
+        )
+
+        categoryDao.deleteById(customId)
+
+        assertTrue(categoryDao.getAll().none { it.id == customId })
+    }
 }

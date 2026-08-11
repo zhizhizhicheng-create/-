@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.q2511.walletassistant.data.local.MerchantRuleEntity
+import com.q2511.walletassistant.data.local.CategoryEntity
 import com.q2511.walletassistant.data.local.NotificationDebugRecordEntity
 import com.q2511.walletassistant.data.local.PendingTransactionEntity
 import com.q2511.walletassistant.data.local.TransactionEntity
@@ -53,6 +54,9 @@ import java.util.Locale
 
 @Composable
 fun AccountManagementScreen(
+    categories: List<CategoryEntity> = emptyList(),
+    onAddCategory: (suspend (String) -> Result<Unit>)? = null,
+    onDeleteCategory: (suspend (Long) -> Result<Unit>)? = null,
     onSavePendingTransaction: (suspend (PendingTransactionEntity) -> Long)? = null,
     onSaveTransaction: (suspend (TransactionEntity) -> Long)? = null,
     onExportCsv: (suspend () -> String)? = null,
@@ -64,10 +68,12 @@ fun AccountManagementScreen(
     onToggleRule: (suspend (MerchantRuleEntity) -> Unit)? = null,
     debugRecordsFlow: kotlinx.coroutines.flow.Flow<List<NotificationDebugRecordEntity>>? = null,
     onClearDebugRecords: (suspend () -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    nestedScreenModifier: Modifier = Modifier
 ) {
     var showOcr by remember { mutableStateOf(false) }
     var showMerchantRules by remember { mutableStateOf(false) }
+    var showCategoryManagement by remember { mutableStateOf(false) }
     var showDebugHistory by remember { mutableStateOf(false) }
     var exportMessage by remember { mutableStateOf<String?>(null) }
     var isExporting by remember { mutableStateOf(false) }
@@ -161,16 +167,29 @@ fun AccountManagementScreen(
         return
     }
 
+    if (showCategoryManagement && onAddCategory != null && onDeleteCategory != null) {
+        CategoryManagementScreen(
+            categories = categories,
+            onAddCategory = onAddCategory,
+            onDeleteCategory = onDeleteCategory,
+            onBack = { showCategoryManagement = false },
+            modifier = nestedScreenModifier
+        )
+        return
+    }
+
     if (showMerchantRules && activeRulesFlow != null && onAddRule != null && onDeleteRule != null && onToggleRule != null) {
         val addRef = onAddRule
         val deleteRef = onDeleteRule
         val toggleRef = onToggleRule
         MerchantRuleScreen(
             activeRulesFlow = activeRulesFlow,
+            categories = categories,
             onAddRule = { addRef(it) },
             onDeleteRule = { deleteRef(it) },
             onToggleRule = { toggleRef(it) },
-            onBack = { showMerchantRules = false }
+            onBack = { showMerchantRules = false },
+            modifier = nestedScreenModifier
         )
         return
     }
@@ -205,6 +224,13 @@ fun AccountManagementScreen(
 
         item { SectionTitle("自动识别") }
         item { NotificationAccessSection() }
+        if (onAddCategory != null && onDeleteCategory != null) {
+            item {
+                SettingsRow(icon = "签", iconColor = Brand, title = "分类标签", subtitle = "添加自己需要的支出分类标签", action = {
+                    PrimaryButton(text = "管理", onClick = { showCategoryManagement = true }, fullWidth = false)
+                })
+            }
+        }
         if (activeRulesFlow != null) {
             item {
                 SettingsRow(icon = "规", iconColor = Brand, title = "商户规则", subtitle = "自定义商户关键词对应的支出分类", action = {

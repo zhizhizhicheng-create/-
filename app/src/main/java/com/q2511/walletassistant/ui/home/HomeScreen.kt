@@ -59,6 +59,7 @@ fun HomeScreen(
     onUndoIgnore: (suspend (PendingTransactionEntity) -> Long)? = null,
     onSaveRule: (suspend (MerchantRuleEntity) -> Long)? = null,
     onNavigateToTransactions: (() -> Unit)? = null,
+    onNavigateToTransactionsForCategory: ((Long) -> Unit)? = null,
     onNavigateToAdd: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -71,8 +72,8 @@ fun HomeScreen(
         pendingTransactions.filter { !it.isResolved }
     }
 
-    val budgetProgressItems = remember(budgets, transactions, currentMonth) {
-        buildBudgetProgressItems(month = currentMonth, budgets = budgets, transactions = transactions)
+    val budgetProgressItems = remember(budgets, transactions, currentMonth, categories) {
+        buildBudgetProgressItems(month = currentMonth, budgets = budgets, transactions = transactions, categories = categories)
     }
     val monthlySummary = remember(transactions, budgets, categories, currentMonth) {
         buildMonthlySummary(
@@ -339,7 +340,15 @@ fun HomeScreen(
                 .take(3)
                 .forEach { item ->
                     AppCard(
-                        modifier = Modifier.padding(horizontal = AppSpacing.LG, vertical = 5.dp),
+                        modifier = Modifier
+                            .padding(horizontal = AppSpacing.LG, vertical = 5.dp)
+                            .then(
+                                if (onNavigateToTransactionsForCategory != null) {
+                                    Modifier.clickable { onNavigateToTransactionsForCategory(item.categoryId) }
+                                } else {
+                                    Modifier
+                                }
+                            ),
                         padding = 15.dp
                     ) {
                         BudgetProgressBar(
@@ -385,7 +394,7 @@ fun HomeScreen(
                     modifier = Modifier.padding(horizontal = AppSpacing.LG, vertical = 5.dp),
                     padding = AppSpacing.LG
                 ) {
-                    TransactionRow(transaction = transaction)
+                    TransactionRow(transaction = transaction, categories = categories)
                 }
             }
         }

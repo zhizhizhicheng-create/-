@@ -21,15 +21,16 @@
 
 ## 当前项目快照
 
-调研日期：2026-07-17。
+调研日期：2026-08-05。
 
 - 当前是 Android 原生单模块项目，只有 `:app` 模块。
 - Kotlin `2.2.10`、Android Gradle Plugin `9.2.1`、Compose BOM `2026.02.01`、Room `2.8.4`、KSP `2.2.10-2.0.2`。
 - `compileSdk = 36.1`、`targetSdk = 36`、`minSdk = 26`，Java/Kotlin 编译目标为 Java 11。
 - UI 使用 Jetpack Compose + Material 3；数据使用 Room/SQLite；异步使用 Kotlin Coroutines/Flow；OCR 使用 ML Kit 中文文字识别。
 - `WalletDatabase` 当前 schema 版本为 11，数据库迁移文件位于 `app/src/main/java/com/q2511/walletassistant/data/local/WalletMigrations.kt`，导出的 schema 位于 `app/schemas/`。
-- 目前已经包含手动记账、分类、预算、账单列表、首页概览、交易编辑/删除、账户入口、支付通知识别、自动入账、待确认交易、商户规则、通知识别调试、跨来源去重、OCR、CSV 导出、本地 `.wabak` 备份/恢复和月度总结相关代码。
-- `docs/03-阶段开发计划.md` 已将阶段 22 至 25 标为完成，但现有开发日志的最新记录仍集中在 2026-06-19 的通知识别完善工作。开始新任务时不要只相信阶段表，先核对实际代码、测试和日志。
+- 目前已经包含手动记账、自定义分类标签、分类预算、账单列表、首页概览、交易编辑/删除、账户入口、支付通知识别、自动入账、待确认交易、商户规则、通知识别调试、跨来源去重、OCR、CSV 导出、本地 `.wabak` 备份/恢复和月度总结相关代码。
+- 分类标签管理入口位于“设置 → 分类标签”。新增标签会同步用于记一笔、编辑交易、预算、账单筛选、账单行、商户规则和 CSV 导出。
+- `docs/03-阶段开发计划.md` 已将阶段 22 至 25 标为完成，但现有开发日志的最新记录仍集中在 2026-07-17 的 UI、分类和商户规则完善工作。开始新任务时不要只相信阶段表，先核对实际代码、测试和日志。
 
 ## 产品边界
 
@@ -61,7 +62,7 @@ app/src/main/java/com/q2511/walletassistant/
     ├── home/                        # 首页概览
     ├── ocr/                         # OCR 页面
     ├── pending/                     # 待确认交易
-    ├── settings/                    # 权限、账户、规则、识别调试、备份
+    ├── settings/                    # 权限、分类标签、商户规则、识别调试、备份
     ├── theme/                       # 颜色、字体、间距、形状、主题
     └── transactions/                # 账单列表、编辑、格式化
 ```
@@ -69,7 +70,7 @@ app/src/main/java/com/q2511/walletassistant/
 主要数据表：
 
 - `transactions`：正式交易；金额统一使用 `amountCents: Long`，不要用浮点数存钱。
-- `categories`：分类和默认分类元数据。
+- `categories`：默认及用户自定义分类标签。默认分类首次启动时以“不覆盖已有数据”的方式补齐；自定义标签允许删除，但若仍被交易、预算或商户规则引用，必须拒绝删除以保护历史数据。
 - `budgets`：按 `month + categoryId` 保存月度预算，金额使用分。
 - `pending_transactions`：无法高置信度自动分类的待确认交易。
 - `merchant_rules`：用户自定义商户关键词规则，按 priority 匹配。
@@ -77,11 +78,13 @@ app/src/main/java/com/q2511/walletassistant/
 
 关键流程：
 
-1. `MainActivity` 创建/获取 `WalletDatabase`，取得各 DAO，并将数据流和保存、编辑、删除、确认、备份等回调传给 `WalletAssistantApp`。
+1. `MainActivity` 创建/获取 `WalletDatabase`，补齐缺失的默认分类，取得各 DAO，并将数据流和保存、编辑、删除、确认、备份等回调传给 `WalletAssistantApp`。
 2. `WalletNotificationListenerService` 接收系统通知，组合标题/正文，调用支付通知解析器和商户分类器。
 3. 高置信度结果由 `AutoTransactionMapper` 生成正式交易；不确定结果由 `PendingTransactionMapper` 生成待确认交易。
 4. 保存前执行跨来源去重：正式交易优先使用通知 fingerprint，待确认交易优先使用订单号；缺少标识时回退到金额 + 时间窗口。
 5. `WalletDatabase.confirmPendingTransaction()` 用 Room `@Transaction` 原子完成“插入正式交易 + 标记待确认已处理”。`replaceAll()` 用于覆盖式恢复备份，也必须保持事务性。
+6. 分类界面通过 `CategoryDao.observeActiveCategories()` 提供动态列表；不能只用 `DefaultCategories.items` 渲染会受自定义分类影响的页面或导出数据。
+7. 商户规则管理页面展示全部规则，开关只更新 `isEnabled`；通知识别服务仍通过 `getActiveRules()` 仅读取启用规则。
 
 ## 编码和架构约定
 
@@ -92,6 +95,10 @@ app/src/main/java/com/q2511/walletassistant/
 - 新增数据库字段/表时必须同时：提升 `WalletDatabase` 版本、添加明确的 `WalletMigrations`、在 `WalletDatabaseProvider` 注册迁移、更新 `app/schemas/`，并补充迁移或 DAO 测试。
 - 变更自动识别解析时，先补充失败案例和单元测试，再修改正则、渠道判断或分类优先级。不要用过宽的收入/支出关键词造成误判。
 - 新增功能应优先复用现有主题 token、通用组件、默认分类和 DAO；不要重复创建颜色、间距、圆角或金额格式化逻辑。
+- 涉及分类时，优先使用数据库的动态分类列表。默认分类只适合作为数据库为空时的回退或初始化数据，不能覆盖用户已添加的标签。
+- 删除自定义分类前必须检查 `transactions`、`budgets` 和 `merchant_rules` 的引用；默认分类不得删除。不要为了删除分类而批量更新或清空历史数据。
+- Compose 子页面若使用 `Scaffold` 和 `TopAppBar`，避免同时继承父页面的顶部安全区与自身状态栏 inset，防止顶部出现双重留白；只继承底部导航安全区即可。
+- 首页重点预算点击应携带 `categoryId` 跳到账单筛选；待确认交易选择忽略后保持可撤销，并使用当前的短等待时间（1.5 秒）返回。
 - 不要把真实账单、真实通知文本、密钥、个人路径或隐私数据写进源码、测试样例或日志。
 
 ## 文档和阶段工作流
@@ -124,6 +131,13 @@ app/src/main/java/com/q2511/walletassistant/
 ```
 
 改动业务逻辑、解析器、DAO 或数据库后，至少运行相关单元测试；改动跨模块/资源/Manifest 时再补充 Debug 构建。不要因为只改 Markdown 就无意义地重跑完整 Android 验证。
+
+分类和商户规则相关改动的针对性验证示例：
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest --tests "com.q2511.walletassistant.data.local.CategoryDaoTest" --no-daemon
+.\gradlew.bat :app:testDebugUnitTest --tests "com.q2511.walletassistant.data.local.MerchantRuleDaoTest" --no-daemon
+```
 
 ## 文件操作和安全边界
 
