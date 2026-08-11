@@ -1,6 +1,7 @@
 package com.q2511.walletassistant.ui.budget
 
 import com.q2511.walletassistant.data.local.BudgetEntity
+import com.q2511.walletassistant.data.local.CategoryEntity
 import com.q2511.walletassistant.data.local.TransactionEntity
 import java.time.YearMonth
 import java.time.ZoneId
@@ -48,5 +49,33 @@ class BudgetProgressTest {
         assertEquals(125_000L, item.remainingCents)
         assertEquals(0.16f, item.progress, 0.01f)
         assertEquals("16%", item.percentText)
+    }
+
+    @Test
+    fun buildBudgetProgressItems_usesCustomCategoryName() {
+        val progressItems = buildBudgetProgressItems(
+            month = "2026-06",
+            budgets = listOf(
+                BudgetEntity(
+                    month = "2026-06",
+                    categoryId = 11,
+                    amountCents = 10_000,
+                    updatedAtMillis = 0
+                )
+            ),
+            transactions = emptyList(),
+            categories = listOf(
+                CategoryEntity(
+                    id = 11,
+                    name = "宠物",
+                    iconText = "宠",
+                    colorHex = "#007AFF",
+                    sortOrder = 110,
+                    isDefault = false
+                )
+            )
+        )
+
+        assertEquals("宠物", progressItems.single().categoryName)
     }
 }

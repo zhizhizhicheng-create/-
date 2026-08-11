@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import com.q2511.walletassistant.ui.theme.AppSpacing
 
-/** 统一页面标题区：小标签 + 大标题 + 可选右侧操作。 */
+/** 统一页面标题区：大标题 + 小标签 + 可选右侧操作。 */
 @Composable
 fun AppScreenHeader(
     title: String,
@@ -31,13 +31,6 @@ fun AppScreenHeader(
                 bottom = AppSpacing.LG
             )
     ) {
-        if (!eyebrow.isNullOrBlank()) {
-            Text(
-                text = eyebrow,
-                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -48,6 +41,14 @@ fun AppScreenHeader(
                 style = MaterialTheme.typography.headlineLarge
             )
             action?.invoke()
+        }
+        if (!eyebrow.isNullOrBlank()) {
+            Text(
+                text = eyebrow,
+                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = AppSpacing.XS)
+            )
         }
     }
 }

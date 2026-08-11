@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.q2511.walletassistant.data.local.BudgetEntity
+import com.q2511.walletassistant.data.local.CategoryEntity
 import com.q2511.walletassistant.data.local.DefaultCategories
 import com.q2511.walletassistant.data.local.TransactionEntity
 import com.q2511.walletassistant.ui.add.parseAmountCents
@@ -50,12 +51,15 @@ fun BudgetScreen(
     onSaveBudget: suspend (BudgetEntity) -> Unit,
     observeBudgetsByMonth: (String) -> Flow<List<BudgetEntity>>,
     transactionsFlow: Flow<List<TransactionEntity>>,
+    categories: List<CategoryEntity> = DefaultCategories.items,
     modifier: Modifier = Modifier
 ) {
     val currentMonth = remember { YearMonth.now().toString() }
     var monthText by remember { mutableStateOf(currentMonth) }
     var amountText by remember { mutableStateOf("") }
-    var selectedCategoryId by remember { mutableStateOf(DefaultCategories.items.first().id) }
+    var selectedCategoryId by remember(categories) {
+        mutableStateOf(categories.firstOrNull()?.id ?: DefaultCategories.items.first().id)
+    }
     var message by remember { mutableStateOf<String?>(null) }
     var isSaving by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
@@ -66,8 +70,8 @@ fun BudgetScreen(
     }
     val budgets by budgetsFlow.collectAsState(initial = emptyList())
     val transactions by transactionsFlow.collectAsState(initial = emptyList())
-    val progressItems = remember(budgets, transactions, normalizedMonth) {
-        if (isValid) buildBudgetProgressItems(month = normalizedMonth, budgets = budgets, transactions = transactions)
+    val progressItems = remember(budgets, transactions, normalizedMonth, categories) {
+        if (isValid) buildBudgetProgressItems(month = normalizedMonth, budgets = budgets, transactions = transactions, categories = categories)
         else emptyList()
     }
 
@@ -136,7 +140,7 @@ fun BudgetScreen(
                 )
                 Text(text = "分类", style = MaterialTheme.typography.headlineMedium)
                 CategoryChipGroup(
-                    categories = DefaultCategories.items,
+                    categories = categories,
                     selectedId = selectedCategoryId,
                     onSelect = { selectedCategoryId = it }
                 )

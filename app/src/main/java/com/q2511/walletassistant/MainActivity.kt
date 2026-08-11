@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.lifecycleScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.DonutLarge
@@ -19,6 +20,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import com.q2511.walletassistant.data.local.BudgetEntity
+import com.q2511.walletassistant.data.local.CategoryEntity
 import com.q2511.walletassistant.data.local.DefaultCategories
 import com.q2511.walletassistant.data.local.MerchantRuleEntity
 import com.q2511.walletassistant.data.local.NotificationDebugRecordEntity
@@ -45,6 +48,7 @@ import com.q2511.walletassistant.ui.theme.WalletAssistantTheme
 import com.q2511.walletassistant.ui.transactions.TransactionListScreen
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -57,6 +61,9 @@ class MainActivity : ComponentActivity() {
         val pendingTransactionDao = database.pendingTransactionDao()
         val merchantRuleDao = database.merchantRuleDao()
         val debugDao = database.notificationDebugRecordDao()
+        lifecycleScope.launch {
+            categoryDao.insertAllIfAbsent(DefaultCategories.items)
+        }
         setContent {
             WalletAssistantTheme {
                 WalletAssistantApp(
@@ -75,7 +82,7 @@ class MainActivity : ComponentActivity() {
                     onUndoDelete = transactionDao::insert,
                     onExportCsv = {
                         val transactions = transactionDao.getAll()
-                        val categoryNames = DefaultCategories.items.associate { it.id to it.name }
+                        val categoryNames = categoryDao.getAll().associate { it.id to it.name }
                         CsvExporter.export(transactions, categoryNames)
                     },
                     onExportBackup = {
@@ -93,9 +100,46 @@ class MainActivity : ComponentActivity() {
                         database.replaceAll(data)
                     },
                     observeBudgetsByMonth = budgetDao::observeByMonth,
+                    categoriesFlow = categoryDao.observeActiveCategories(),
+                    onAddCategory = { name ->
+                        runCatching {
+                            val normalizedName = name.trim()
+                            require(normalizedName.isNotBlank()) { "请输入分类标签名称" }
+                            categoryDao.insertAllIfAbsent(DefaultCategories.items)
+                            require(categoryDao.getAll().none { it.name.equals(normalizedName, ignoreCase = true) }) {
+                                "该分类标签已存在"
+                            }
+                            val id = categoryDao.nextId()
+                            categoryDao.insert(
+                                CategoryEntity(
+                                    id = id,
+                                    name = normalizedName,
+                                    iconText = normalizedName.take(1),
+                                    colorHex = CustomCategoryColors[(id % CustomCategoryColors.size).toInt()],
+                                    sortOrder = id.toInt() * 10,
+                                    isDefault = false
+                                )
+                            )
+                            Unit
+                        }
+                    },
+                    onDeleteCategory = { categoryId ->
+                        runCatching {
+                            val category = requireNotNull(categoryDao.getAll().firstOrNull { it.id == categoryId }) {
+                                "分类标签不存在"
+                            }
+                            require(!category.isDefault) { "默认分类不能删除" }
+                            val references = transactionDao.countByCategoryId(categoryId) +
+                                budgetDao.countByCategoryId(categoryId) +
+                                merchantRuleDao.countByCategoryId(categoryId)
+                            require(references == 0) { "该标签仍被账单、预算或商户规则使用，无法删除" }
+                            categoryDao.deleteById(categoryId)
+                            Unit
+                        }
+                    },
                     pendingTransactionsFlow = pendingTransactionDao.observePending(),
                     transactionsFlow = transactionDao.observeAllByLatest(),
-                    activeRulesFlow = merchantRuleDao.observeActiveRules(),
+                    activeRulesFlow = merchantRuleDao.observeAllRules(),
                     onAddRule = merchantRuleDao::insert,
                     onDeleteRule = merchantRuleDao::delete,
                     onToggleRule = merchantRuleDao::update,
@@ -122,6 +166,9 @@ fun WalletAssistantApp(
     onExportBackup: (suspend () -> String)? = null,
     onRestoreBackup: (suspend (String) -> Unit)? = null,
     observeBudgetsByMonth: (String) -> Flow<List<BudgetEntity>>,
+    categoriesFlow: Flow<List<CategoryEntity>> = flowOf(DefaultCategories.items),
+    onAddCategory: (suspend (String) -> Result<Unit>)? = null,
+    onDeleteCategory: (suspend (Long) -> Result<Unit>)? = null,
     pendingTransactionsFlow: Flow<List<PendingTransactionEntity>>,
     transactionsFlow: Flow<List<TransactionEntity>>,
     activeRulesFlow: Flow<List<MerchantRuleEntity>> = flowOf(emptyList()),
@@ -132,6 +179,9 @@ fun WalletAssistantApp(
     onClearDebugRecords: (suspend () -> Unit)? = null
 ) {
     var selectedScreen by remember { mutableStateOf(AppScreen.Home) }
+    var transactionCategoryFilter by remember { mutableStateOf<Long?>(null) }
+    val savedCategories by categoriesFlow.collectAsState(initial = emptyList())
+    val categories = savedCategories.ifEmpty { DefaultCategories.items }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -141,7 +191,10 @@ fun WalletAssistantApp(
                 AppScreen.entries.forEach { screen ->
                     NavigationBarItem(
                         selected = selectedScreen == screen,
-                        onClick = { selectedScreen = screen },
+                        onClick = {
+                            selectedScreen = screen
+                            if (screen == AppScreen.Transactions) transactionCategoryFilter = null
+                        },
                         icon = {
                             Icon(
                                 imageVector = screen.icon,
@@ -168,12 +221,16 @@ fun WalletAssistantApp(
                     observeBudgetsByMonth = observeBudgetsByMonth,
                     transactionsFlow = transactionsFlow,
                     pendingTransactionsFlow = pendingTransactionsFlow,
-                    categories = DefaultCategories.items,
+                    categories = categories,
                     onConfirmPending = onConfirmPending,
                     onIgnorePending = onIgnorePending,
                     onUndoIgnore = onUndoIgnore,
                     onSaveRule = onAddRule,
                     onNavigateToTransactions = { selectedScreen = AppScreen.Transactions },
+                    onNavigateToTransactionsForCategory = { categoryId ->
+                        transactionCategoryFilter = categoryId
+                        selectedScreen = AppScreen.Transactions
+                    },
                     onNavigateToAdd = { selectedScreen = AppScreen.Add },
                     modifier = Modifier.padding(innerPadding)
                 )
@@ -182,6 +239,7 @@ fun WalletAssistantApp(
             AppScreen.Add -> {
                 AddTransactionScreen(
                     onSaveTransaction = onSaveTransaction,
+                    categories = categories,
                     modifier = Modifier.padding(innerPadding)
                 )
             }
@@ -189,6 +247,9 @@ fun WalletAssistantApp(
             AppScreen.Transactions -> {
                 TransactionListScreen(
                     transactionsFlow = transactionsFlow,
+                    categories = categories,
+                    selectedCategoryId = transactionCategoryFilter,
+                    onSelectedCategoryChange = { transactionCategoryFilter = it },
                     onUpdateTransaction = onUpdateTransaction,
                     onDeleteTransaction = onDeleteTransaction,
                     onUndoDelete = onUndoDelete,
@@ -202,12 +263,16 @@ fun WalletAssistantApp(
                     onSaveBudget = onSaveBudget,
                     observeBudgetsByMonth = observeBudgetsByMonth,
                     transactionsFlow = transactionsFlow,
+                    categories = categories,
                     modifier = Modifier.padding(innerPadding)
                 )
             }
 
             AppScreen.Settings -> {
                 AccountManagementScreen(
+                    categories = categories,
+                    onAddCategory = onAddCategory,
+                    onDeleteCategory = onDeleteCategory,
                     onSavePendingTransaction = onSavePendingTransaction,
                     onSaveTransaction = onSaveTransaction,
                     onExportCsv = onExportCsv,
@@ -219,12 +284,17 @@ fun WalletAssistantApp(
                     onToggleRule = onToggleRule,
                     debugRecordsFlow = debugRecordsFlow,
                     onClearDebugRecords = onClearDebugRecords,
-                    modifier = Modifier.padding(innerPadding)
+                    modifier = Modifier.padding(innerPadding),
+                    nestedScreenModifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding())
                 )
             }
         }
     }
 }
+
+private val CustomCategoryColors = listOf(
+    "#007AFF", "#5856D6", "#FF2D55", "#FF9500", "#34C759", "#00C7BE"
+)
 
 private enum class AppScreen(
     val title: String,

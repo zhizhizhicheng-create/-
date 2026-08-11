@@ -252,7 +252,7 @@ fun ConfirmPendingScreen(
                                                 }
                                             }
                                         }
-                                        delay(5000)
+                                        delay(1500)
                                         job.cancel()
                                         if (isIgnored) onCancel()
                                     }

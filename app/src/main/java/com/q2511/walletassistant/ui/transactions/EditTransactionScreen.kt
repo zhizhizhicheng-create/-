@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.q2511.walletassistant.data.local.DefaultCategories
+import com.q2511.walletassistant.data.local.CategoryEntity
 import com.q2511.walletassistant.data.local.TransactionEntity
 import com.q2511.walletassistant.ui.add.parseAmountCents
 import com.q2511.walletassistant.ui.components.AppCard
@@ -45,6 +46,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun EditTransactionScreen(
     transaction: TransactionEntity,
+    categories: List<CategoryEntity> = DefaultCategories.items,
     onUpdateTransaction: suspend (TransactionEntity) -> Unit,
     onDeleteTransaction: suspend (TransactionEntity) -> Unit,
     onUndoDelete: (suspend (TransactionEntity) -> Long)? = null,
@@ -55,7 +57,7 @@ fun EditTransactionScreen(
     var merchantText by remember(transaction.id) { mutableStateOf(transaction.merchant.orEmpty()) }
     var noteText by remember(transaction.id) { mutableStateOf(transaction.note.orEmpty()) }
     var selectedCategoryId by remember(transaction.id) {
-        mutableStateOf(transaction.categoryId ?: DefaultCategories.items.first().id)
+        mutableStateOf(transaction.categoryId ?: categories.first().id)
     }
     var message by remember(transaction.id) { mutableStateOf<String?>(null) }
     var isSaving by remember(transaction.id) { mutableStateOf(false) }
@@ -106,7 +108,7 @@ fun EditTransactionScreen(
 
                     Text(text = "分类", style = MaterialTheme.typography.headlineMedium)
                     CategoryChipGroup(
-                        categories = DefaultCategories.items,
+                        categories = categories,
                         selectedId = selectedCategoryId,
                         onSelect = { selectedCategoryId = it }
                     )

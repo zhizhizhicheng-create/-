@@ -27,6 +27,9 @@ interface MerchantRuleDao {
     @Query("SELECT * FROM merchant_rules ORDER BY priority DESC, id DESC")
     suspend fun getAll(): List<MerchantRuleEntity>
 
+    @Query("SELECT * FROM merchant_rules ORDER BY priority DESC, id DESC")
+    fun observeAllRules(): Flow<List<MerchantRuleEntity>>
+
     @Query("SELECT * FROM merchant_rules WHERE isEnabled = 1 ORDER BY priority DESC, id DESC")
     fun observeActiveRules(): Flow<List<MerchantRuleEntity>>
 
@@ -35,4 +38,7 @@ interface MerchantRuleDao {
 
     @Query("SELECT * FROM merchant_rules WHERE id = :id LIMIT 1")
     suspend fun findById(id: Long): MerchantRuleEntity?
+
+    @Query("SELECT COUNT(*) FROM merchant_rules WHERE categoryId = :categoryId")
+    suspend fun countByCategoryId(categoryId: Long): Int
 }

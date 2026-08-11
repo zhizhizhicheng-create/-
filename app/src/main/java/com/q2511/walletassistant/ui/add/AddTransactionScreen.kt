@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.q2511.walletassistant.data.local.CategoryEntity
 import com.q2511.walletassistant.data.local.DefaultCategories
 import com.q2511.walletassistant.data.local.TransactionEntity
 import com.q2511.walletassistant.ui.components.AppCard
@@ -33,12 +34,13 @@ import kotlinx.coroutines.launch
 @Composable
 fun AddTransactionScreen(
     onSaveTransaction: suspend (TransactionEntity) -> Long,
+    categories: List<CategoryEntity> = DefaultCategories.items,
     modifier: Modifier = Modifier
 ) {
     var amountText by remember { mutableStateOf("") }
     var merchantText by remember { mutableStateOf("") }
     var noteText by remember { mutableStateOf("") }
-    var selectedCategoryId by remember { mutableStateOf(DefaultCategories.items.first().id) }
+    var selectedCategoryId by remember(categories) { mutableStateOf(categories.firstOrNull()?.id) }
     var message by remember { mutableStateOf<String?>(null) }
     var isSaving by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
@@ -78,7 +80,7 @@ fun AddTransactionScreen(
                     style = MaterialTheme.typography.headlineMedium
                 )
                 CategoryChipGroup(
-                    categories = DefaultCategories.items,
+                    categories = categories,
                     selectedId = selectedCategoryId,
                     onSelect = { selectedCategoryId = it }
                 )
@@ -126,7 +128,7 @@ fun AddTransactionScreen(
                                 amountText = ""
                                 merchantText = ""
                                 noteText = ""
-                                selectedCategoryId = DefaultCategories.items.first().id
+                                selectedCategoryId = categories.firstOrNull()?.id
                                 message = "已保存这笔支出"
                             }.onFailure {
                                 message = "保存失败，请稍后重试"

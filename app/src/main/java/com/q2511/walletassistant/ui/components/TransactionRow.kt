@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.q2511.walletassistant.data.local.DefaultCategories
+import com.q2511.walletassistant.data.local.CategoryEntity
 import com.q2511.walletassistant.data.local.TransactionEntity
 import com.q2511.walletassistant.ui.theme.AppSpacing
 
@@ -33,11 +34,12 @@ import com.q2511.walletassistant.ui.theme.AppSpacing
 @Composable
 fun TransactionRow(
     transaction: TransactionEntity,
+    categories: List<CategoryEntity> = DefaultCategories.items,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null
 ) {
     val category = transaction.categoryId?.let { id ->
-        DefaultCategories.items.firstOrNull { it.id == id }
+        categories.firstOrNull { it.id == id }
     }
     val colorHex = category?.colorHex ?: TextSubtleHex
     val categoryName = category?.name ?: "未分类"

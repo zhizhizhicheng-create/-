@@ -11,6 +11,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import com.q2511.walletassistant.data.local.DefaultCategories
+import com.q2511.walletassistant.data.local.CategoryEntity
 import com.q2511.walletassistant.data.local.MerchantRuleEntity
 import com.q2511.walletassistant.ui.components.PrimaryButton
 import com.q2511.walletassistant.ui.components.SecondaryButton
@@ -22,19 +23,22 @@ import kotlinx.coroutines.flow.Flow
 @Composable
 fun MerchantRuleScreen(
     activeRulesFlow: Flow<List<MerchantRuleEntity>>,
+    categories: List<CategoryEntity> = DefaultCategories.items,
     onAddRule: suspend (MerchantRuleEntity) -> Unit,
     onDeleteRule: suspend (MerchantRuleEntity) -> Unit,
     onToggleRule: suspend (MerchantRuleEntity) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val rules by activeRulesFlow.collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
     var showAddDialog by remember { mutableStateOf(false) }
     var newKeyword by remember { mutableStateOf("") }
-    var selectedCategoryId by remember { mutableStateOf(DefaultCategories.items.first().id) }
+    var selectedCategoryId by remember(categories) { mutableStateOf(categories.firstOrNull()?.id ?: DefaultCategories.items.first().id) }
     var deleteTarget by remember { mutableStateOf<MerchantRuleEntity?>(null) }
 
     Scaffold(
+        modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
                 title = { Text("商户规则") },
@@ -69,7 +73,7 @@ fun MerchantRuleScreen(
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.SM)
             ) {
                 items(rules, key = { it.id }) { rule ->
-                    val category = DefaultCategories.items.firstOrNull { it.id == rule.categoryId }
+                    val category = categories.firstOrNull { it.id == rule.categoryId }
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(
@@ -127,7 +131,7 @@ fun MerchantRuleScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                     Text("选择分类", style = MaterialTheme.typography.labelMedium)
-                    DefaultCategories.items.forEach { category ->
+                    categories.forEach { category ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.fillMaxWidth()

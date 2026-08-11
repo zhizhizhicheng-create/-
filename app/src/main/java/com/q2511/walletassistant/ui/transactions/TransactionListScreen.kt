@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.q2511.walletassistant.data.local.DefaultCategories
+import com.q2511.walletassistant.data.local.CategoryEntity
 import com.q2511.walletassistant.data.local.TransactionEntity
 import com.q2511.walletassistant.ui.components.AppCard
 import com.q2511.walletassistant.ui.components.AppTextField
@@ -53,6 +54,9 @@ import java.time.ZoneId
 @Composable
 fun TransactionListScreen(
     transactionsFlow: Flow<List<TransactionEntity>>,
+    categories: List<CategoryEntity> = DefaultCategories.items,
+    selectedCategoryId: Long? = null,
+    onSelectedCategoryChange: (Long?) -> Unit = {},
     onUpdateTransaction: suspend (TransactionEntity) -> Unit,
     onDeleteTransaction: suspend (TransactionEntity) -> Unit,
     onUndoDelete: (suspend (TransactionEntity) -> Long)? = null,
@@ -62,12 +66,12 @@ fun TransactionListScreen(
     val transactions by transactionsFlow.collectAsState(initial = emptyList())
     var editingTransaction by remember { mutableStateOf<TransactionEntity?>(null) }
     var selectedMonth by remember { mutableStateOf(YearMonth.now()) }
-    var selectedCategoryId by remember { mutableStateOf<Long?>(null) }
     var searchQuery by remember { mutableStateOf("") }
 
     editingTransaction?.let { transaction ->
         EditTransactionScreen(
             transaction = transaction,
+            categories = categories,
             onUpdateTransaction = onUpdateTransaction,
             onDeleteTransaction = onDeleteTransaction,
             onUndoDelete = onUndoDelete,
@@ -214,14 +218,14 @@ fun TransactionListScreen(
             ) {
                 FilterChip(
                     selected = selectedCategoryId == null,
-                    onClick = { selectedCategoryId = null },
+                    onClick = { onSelectedCategoryChange(null) },
                     label = { Text("全部", style = MaterialTheme.typography.bodySmall) }
                 )
-                DefaultCategories.items.forEach { cat ->
+                categories.forEach { cat ->
                     FilterChip(
                         selected = selectedCategoryId == cat.id,
                         onClick = {
-                            selectedCategoryId = if (selectedCategoryId == cat.id) null else cat.id
+                            onSelectedCategoryChange(if (selectedCategoryId == cat.id) null else cat.id)
                         },
                         label = { Text(cat.name, style = MaterialTheme.typography.bodySmall) }
                     )
@@ -293,6 +297,7 @@ fun TransactionListScreen(
                     ) {
                         TransactionRow(
                             transaction = tx,
+                            categories = categories,
                             onClick = { editingTransaction = tx }
                         )
                     }
